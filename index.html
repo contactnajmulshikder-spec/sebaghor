@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+<meta charset="utf-8">
+<title>সেবাঘর – ঘরে বসে সার্ভিস বুক করুন</title>
+<meta name="claude:search" content="সেবাঘর একটি অ্যাপ-স্টাইল অন-ডিমান্ড সার্ভিস বুকিং ওয়েবসাইট, Pathao বা Uber এর মতো। ম্যাপের ওপর সার্ভিস বেছে বুক করলে কাছের মিস্ত্রি বা টিউটর খোঁজা হয়, লাইভ ট্র্যাকিং, OTP, বিল ও রেটিং দেখা যায়। এসি, ইলেকট্রিশিয়ান, প্লাম্বার, টিউটর, শিফটিং, ক্লিনিং, পেস্ট কন্ট্রোল ও বিউটি সার্ভিস আছে। টিউটর মাসিক প্যাকেজে আর ইলেকট্রিশিয়ান-প্লাম্বার একবারের কাজে বুক হয়। লাইট ও ডার্ক মোড আছে। এটি ডেমো প্রোটোটাইপ।">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link href="https://fonts.googleapis.com/css2?family=Anek+Bangla:wght@400;500;700;800&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#fff;--ink:#111827;--muted:#6b7280;--line:#e5e7eb;--soft:#f3f4f6;--brand:#00a86b;--bink:#fff;--map:#e9efe9;--road:#fff;--park:#cfe8d5;--water:#cfe3f5;--warn:#f5a524;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);color-scheme:light}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#121316;--ink:#f3f4f6;--muted:#9ca3af;--line:#272a31;--soft:#1c1f24;--brand:#19c37d;--bink:#04140c;--map:#1b2420;--road:#2b3330;--park:#1f3a2a;--water:#1b3042;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#121316;--ink:#f3f4f6;--muted:#9ca3af;--line:#272a31;--soft:#1c1f24;--brand:#19c37d;--bink:#04140c;--map:#1b2420;--road:#2b3330;--park:#1f3a2a;--water:#1b3042;color-scheme:dark}
+*{box-sizing:border-box}
+html,body{height:100%;margin:0}
+body{background:var(--soft);color:var(--ink);font:16px/1.55 "Anek Bangla",system-ui,sans-serif}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);background:var(--map);z-index:20}
+#app{height:100%;max-width:440px;margin:0 auto;display:flex;flex-direction:column;background:var(--bg);position:relative;overflow:hidden;box-shadow:0 0 0 1px var(--line)}
+.map{flex:1;min-height:230px;position:relative;background:var(--map)}
+.map svg{position:absolute;inset:0;width:100%;height:100%}
+.top{position:absolute;left:12px;right:12px;top:12px;display:flex;justify-content:space-between;align-items:center;z-index:2}
+.pill{background:var(--bg);border-radius:999px;padding:8px 16px;font-weight:800;color:var(--brand);box-shadow:0 2px 10px rgba(0,0,0,.15)}
+.round{width:40px;height:40px;border-radius:50%;border:0;background:var(--bg);color:var(--ink);font-size:17px;cursor:pointer;box-shadow:0 2px 10px rgba(0,0,0,.15)}
+.sheet{background:var(--bg);border-radius:22px 22px 0 0;margin-top:-22px;position:relative;z-index:3;padding:10px 18px 20px;max-height:66%;overflow:auto;box-shadow:0 -6px 24px rgba(0,0,0,.14)}
+.sheet:before{content:"";display:block;width:40px;height:4px;border-radius:4px;background:var(--line);margin:0 auto 12px}
+h2{margin:0 0 4px;font-size:21px}
+.sub{color:var(--muted);margin:0 0 12px;font-size:15px}
+.grid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.svc{background:var(--soft);border:2px solid transparent;border-radius:14px;padding:10px 2px;text-align:center;font:inherit;font-size:13px;font-weight:600;color:var(--ink);cursor:pointer;line-height:1.3}
+.svc span{display:grid;place-items:center;width:46px;height:46px;margin:0 auto 4px;border-radius:14px;background:var(--bg);font-size:25px}
+.svc:active{transform:scale(.96)}
+.loc{display:flex;align-items:center;gap:8px;background:var(--soft);border-radius:12px;padding:4px 12px;margin-bottom:12px}
+.loc select,.loc input{flex:1;min-width:0;border:0;background:transparent;color:var(--ink);font:inherit;padding:9px 0}
+.loc+.loc{margin-top:-6px}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:4px 0 12px}
+.chip{border:1.5px solid var(--line);background:var(--bg);color:var(--ink);border-radius:999px;padding:7px 14px;font:inherit;font-size:14px;cursor:pointer}
+.chip.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.lbl{font-weight:700;font-size:14px;margin-top:6px}
+.fare{display:flex;justify-content:space-between;align-items:center;background:var(--soft);border-radius:12px;padding:12px 14px;margin:8px 0 14px}
+.fare b{font-size:19px}
+.btn{width:100%;border:0;border-radius:12px;padding:14px;font:inherit;font-weight:800;font-size:17px;background:var(--brand);color:var(--bink);cursor:pointer}
+.btn.alt{background:var(--soft);color:var(--ink);font-weight:700}
+.row{display:flex;gap:8px}.row .btn{padding:11px;font-size:15px;text-align:center;text-decoration:none;display:block}
+.back{border:0;background:none;color:var(--muted);font:inherit;cursor:pointer;padding:0 0 6px}
+button:focus-visible,select:focus-visible,input:focus-visible,a:focus-visible{outline:3px solid var(--warn);outline-offset:2px}
+.radar{width:90px;height:90px;border-radius:50%;margin:10px auto 14px;background:var(--brand);position:relative;display:grid;place-items:center;font-size:34px}
+.radar:before,.radar:after{content:"";position:absolute;inset:0;border-radius:50%;border:3px solid var(--brand);animation:pulse 1.8s infinite}
+.radar:after{animation-delay:.9s}
+@keyframes pulse{from{transform:scale(1);opacity:.8}to{transform:scale(2.3);opacity:0}}
+.c{text-align:center}
+.steps{display:flex;gap:6px;margin:6px 0 12px}
+.steps i{flex:1;height:5px;border-radius:4px;background:var(--line)}.steps i.on{background:var(--brand)}
+.prov{display:flex;gap:12px;align-items:center;border:1px solid var(--line);border-radius:14px;padding:12px;margin-bottom:10px}
+.av{width:52px;height:52px;border-radius:50%;background:var(--brand);color:var(--bink);display:grid;place-items:center;font-weight:800;font-size:22px;flex:none}
+.prov small{color:var(--muted)}
+.otp{display:flex;justify-content:space-between;align-items:center;background:var(--soft);border-radius:12px;padding:10px 14px;margin-bottom:10px}
+.otp b{font-size:24px;letter-spacing:5px;color:var(--brand)}
+.bar{height:9px;border-radius:9px;background:var(--line);overflow:hidden;margin:10px 0}
+.bar div{height:100%;width:0;background:var(--brand)}
+.bill div{display:flex;justify-content:space-between;padding:7px 0;border-bottom:1px dashed var(--line)}
+.bill .tot{font-weight:800;font-size:19px;border:0}
+.stars{display:flex;justify-content:center;gap:4px;margin:6px 0 12px}
+.stars button{border:0;background:none;font-size:34px;cursor:pointer;color:var(--line);padding:0 2px}.stars button.on{color:var(--warn)}
+.tg{border:0;border-radius:999px;padding:8px 14px;background:var(--bg);color:var(--ink);font:inherit;font-weight:700;font-size:14px;cursor:pointer;box-shadow:0 2px 10px rgba(0,0,0,.2)}
+.svc em{display:block;font-style:normal;font-size:11px;color:var(--brand);font-weight:700;margin-top:2px}
+.sheet{border-top:1px solid var(--line)}
+.pin{transition:none}
+@media (prefers-reduced-motion:reduce){.radar:before,.radar:after{animation:none}}
+</style>
+</head>
+<body>
+<div id="app">
+<div class="map">
+<svg viewBox="0 0 400 300" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+<rect x="205" y="45" width="70" height="60" rx="8" fill="var(--park)"/><rect x="45" y="175" width="70" height="55" rx="8" fill="var(--park)"/>
+<path d="M300 0 Q330 120 380 300 L400 300 L400 0Z" fill="var(--water)"/>
+<g stroke="var(--road)" stroke-width="12" stroke-linecap="round"><path d="M0 40H400M0 110H400M0 170H400M0 240H400M40 0V300M120 0V300M200 0V300M280 0V300"/></g>
+<path id="route" d="M40 40V170H280" fill="none" stroke="var(--brand)" stroke-width="5" stroke-dasharray="2 9" stroke-linecap="round" opacity="0"/>
+<g id="uv" transform="translate(280 170)"><circle r="22" fill="var(--brand)" opacity=".2"/><circle r="9" fill="var(--brand)" stroke="#fff" stroke-width="3"/></g>
+<g id="pv" class="pin" transform="translate(40 40)" opacity="0"><circle r="15" fill="var(--ink)"/><text y="6" text-anchor="middle" font-size="16">🛠️</text></g>
+</svg>
+<div class="top"><span class="pill">সেবাঘর</span><button class="tg" id="theme" aria-label="লাইট বা ডার্ক মোড"></button></div>
+</div>
+<div class="sheet" id="sheet"></div>
+</div>
+<script>
+const bn=n=>String(n).replace(/\d/g,d=>"০১২৩৪৫৬৭৮৯"[d]);
+const CATS=[
+["ac","এসি","❄️",600,["সার্ভিসিং/ক্লিনিং","ঠান্ডা হচ্ছে না","গ্যাস রিফিল"]],
+["elec","ইলেকট্রিক","💡",350,["সুইচ/সকেট","ওয়্যারিং","ফ্যান/লাইট"]],
+["plumb","প্লাম্বার","🚰",400,["পানি লিক","ট্যাপ/বেসিন","ট্যাংক/পাম্প"]],
+["tutor","টিউটর","📚",5000,["ক্লাস ১–৫","ক্লাস ৬–১০","এসএসসি/এইচএসসি"]],
+["shift","শিফটিং","🚚",1800,["১ রুম","২–৩ রুম","অফিস"]],
+["clean","ক্লিনিং","🧹",2500,["ফ্ল্যাট ক্লিনিং","সোফা/কার্পেট","কিচেন/বাথরুম"]],
+["pest","পেস্ট কন্ট্রোল","🐜",2200,["তেলাপোকা","ইঁদুর","উইপোকা"]],
+["beauty","হোম বিউটি","💇",900,["হেয়ার কাট","ফেসিয়াল","বিয়ের সাজ"]]];
+CATS.forEach(c=>c[5]=c[0]==="tutor"?"m":"o");const DAYS=[3,4,5,6];
+const AREAS=["মিরপুর","উত্তরা","ধানমন্ডি","মোহাম্মদপুর","বসুন্ধরা","মালিবাগ"];
+const WHEN=["এখনই","আজ সন্ধ্যা","কাল সকাল"],PAY=["ক্যাশ","বিকাশ","নগদ"];
+const NM=[["মেহেদী হাসান",4.8,213],["রফিকুল ইসলাম",4.7,156],["তানভীর আহমেদ",4.9,98],["সাইফুল করিম",4.6,174]];
+const WA="8801700000000"; // আসল সেবাদাতার ফোন নম্বর বসাতে হবে
+const S={step:"home",cat:null,days:1,area:AREAS[0],addr:"",issue:0,when:0,pay:0,p:0,status:1,otp:0,prov:null,work:0,rate:0};
+let T=[],IV=null;
+const $=id=>document.getElementById(id),sh=$("sheet");
+const cat=()=>CATS[S.cat];
+const mo=()=>cat()[5]==="m";
+const est=()=>{const b=cat()[3];if(mo()){const f=Math.round(b*DAYS[S.days]/4/100)*100;return [f,f]}return [b,Math.round(b*1.5/50)*50]};
+const stop=()=>{T.forEach(clearTimeout);T=[];clearInterval(IV);IV=null};
+const reset=()=>{stop();Object.assign(S,{step:"home",cat:null,issue:0,when:0,p:0,status:1,work:0,rate:0});$("pv").setAttribute("opacity",0);$("route").setAttribute("opacity",0);render()};
+function render(){
+ const c=S.cat!=null?cat():null;let h="";
+ if(S.step==="home"){
+  h=`<h2>কী সার্ভিস লাগবে?</h2><p class="sub">সার্ভিস বেছে নিন, কাছের সেবাদাতা খুঁজে দিচ্ছি।</p>
+  <label class="loc">📍<select id="ar" aria-label="এলাকা">${AREAS.map(a=>`<option${a===S.area?" selected":""}>${a}</option>`).join("")}</select></label>
+  <div class="grid">${CATS.map((x,i)=>`<button class="svc" data-a="cat" data-v="${i}"><span>${x[2]}</span>${x[1]}<em>${x[5]==="m"?"মাসিক":"একবার"}</em></button>`).join("")}</div>`;
+ }else if(S.step==="detail"){
+  const [lo,hi]=est();
+  h=`<button class="back" data-a="home">← ফিরে যান</button><h2>${c[2]} ${c[1]} বুকিং</h2>
+  <label class="loc">📍<span>${S.area}</span><input id="ad" placeholder="বাসা ও রোড নম্বর" value="${S.addr}" aria-label="ঠিকানা"></label>
+  <div class="lbl">${mo()?"কোন ক্লাসের জন্য":"কাজের ধরন"}</div><div class="chips">${c[4].map((x,i)=>`<button class="chip${S.issue===i?" on":""}" data-a="issue" data-v="${i}">${x}</button>`).join("")}</div>
+  ${mo()?`<div class="lbl">সপ্তাহে কয়দিন</div><div class="chips">${DAYS.map((x,i)=>`<button class="chip${S.days===i?" on":""}" data-a="days" data-v="${i}">${bn(x)} দিন</button>`).join("")}</div>`:""}<div class="lbl">${mo()?"ডেমো ক্লাস কখন":"কখন"}</div><div class="chips">${WHEN.map((x,i)=>`<button class="chip${S.when===i?" on":""}" data-a="when" data-v="${i}">${x}</button>`).join("")}</div>
+  <div class="lbl">পেমেন্ট</div><div class="chips">${PAY.map((x,i)=>`<button class="chip${S.pay===i?" on":""}" data-a="pay" data-v="${i}">${x}</button>`).join("")}</div>
+  <div class="fare"><span>${mo()?"মাসিক ফি":"আনুমানিক খরচ"}</span><b>${mo()?bn(lo)+" টাকা/মাস":bn(lo)+"–"+bn(hi)+" টাকা"}</b></div>${mo()?`<p class="sub">প্রথম ডেমো ক্লাস ফ্রি। পছন্দ হলে তবেই মাসিক শুরু হবে।</p>`:""}
+  <button class="btn" data-a="find">${mo()?"টিউটর খুঁজুন":"সেবাদাতা খুঁজুন"}</button>`;
+ }else if(S.step==="search"){
+  h=`<div class="c"><div class="radar">${c[2]}</div><h2>কাছের সেবাদাতা খোঁজা হচ্ছে</h2><p class="sub">${S.area} এলাকায় ${c[1]} সেবাদাতাদের জানানো হয়েছে।</p></div><button class="btn alt" data-a="cancel">বাতিল করুন</button>`;
+ }else if(S.step==="live"){
+  const p=S.prov,m=mo(),t=["",m?"ডেমো ক্লাসে আসছেন":"আসছেন","পৌঁছে গেছেন",m?"ডেমো ক্লাস চলছে":"কাজ চলছে"][S.status];
+  h=`<h2>${p[0].split(" ")[0]} ${t}</h2>
+  <div class="steps"><i class="on"></i><i class="${S.status>=2?"on":""}"></i><i class="${S.status>=3?"on":""}"></i></div>
+  <p class="sub" id="st">${S.status===1?`আনুমানিক <b id="eta">৮</b> মিনিটে পৌঁছাবেন`:S.status===2?(m?"OTP বলে ডেমো ক্লাস শুরু করান":"OTP বলে কাজ শুরু করান"):(m?"ডেমো শেষে টিউটর নিশ্চিত করুন":"কাজ শেষ হলে বিল দেখাবে")}</p>
+  ${S.status===3?`<div class="bar"><div id="wb"></div></div>`:""}
+  <div class="prov"><div class="av">${p[0][0]}</div><div><b>${p[0]}</b><br><small>★ ${p[1]} · ${bn(p[2])}টি কাজ · ${c[1]}</small></div></div>
+  <div class="otp"><span>${m?"ক্লাস":"কাজ"} শুরুর OTP</span><b>${bn(S.otp)}</b></div>
+  <div class="row"><a class="btn alt" href="tel:+${WA}">📞 কল</a><a class="btn alt" target="_blank" rel="noopener" href="https://wa.me/${WA}?text=${encodeURIComponent("আমি সেবাঘর থেকে বুক করেছি। আপনি কতদূর?")}">💬 চ্যাট</a></div>
+  ${S.status===1?`<button class="btn alt" style="margin-top:8px" data-a="cancel">বুকিং বাতিল</button>`:""}`;
+ }else if(S.step==="done"&&mo()){
+  const fee=est()[0];
+  h=`<div class="c"><div style="font-size:44px">📚</div><h2>ডেমো ক্লাস শেষ</h2><p class="sub">${S.prov[0]} কে মাসিক টিউটর হিসেবে নিতে চান?</p></div>
+  <div class="bill"><div><span>ক্লাস</span><span>${c[4][S.issue]}</span></div><div><span>সপ্তাহে</span><span>${bn(DAYS[S.days])} দিন</span></div><div><span>বিলিং</span><span>প্রতি মাসের ১ তারিখ</span></div><div class="tot"><span>মাসিক ফি (${PAY[S.pay]})</span><span>${bn(fee)} টাকা</span></div></div>
+  <div class="c" style="margin-top:12px"><b>ডেমো ক্লাস কেমন লাগলো?</b></div>
+  <div class="stars">${[1,2,3,4,5].map(i=>`<button class="${S.rate>=i?"on":""}" data-a="rate" data-v="${i}" aria-label="${bn(i)} স্টার">★</button>`).join("")}</div>
+  <button class="btn" data-a="pay">টিউটর নিশ্চিত করুন</button><button class="btn alt" style="margin-top:8px" data-a="home">অন্য টিউটর চাই</button>`;
+ }else if(S.step==="done"){
+  const ch=Math.round(est()[0]*1.15/50)*50,pt=["ac","elec","plumb"].includes(c[0])?150:0;
+  h=`<div class="c"><div style="font-size:44px">✅</div><h2>কাজ সম্পন্ন</h2></div>
+  <div class="bill"><div><span>সার্ভিস চার্জ</span><span>${bn(ch)} টাকা</span></div><div><span>যন্ত্রাংশ</span><span>${bn(pt)} টাকা</span></div><div class="tot"><span>মোট (${PAY[S.pay]})</span><span>${bn(ch+pt)} টাকা</span></div></div>
+  <div class="c" style="margin-top:12px"><b>${S.prov[0]} কেমন করলেন?</b></div>
+  <div class="stars">${[1,2,3,4,5].map(i=>`<button class="${S.rate>=i?"on":""}" data-a="rate" data-v="${i}" aria-label="${bn(i)} স্টার">★</button>`).join("")}</div>
+  <button class="btn" data-a="pay">পেমেন্ট ও রেটিং জমা দিন</button>`;
+ }else{
+  h=`<div class="c"><div style="font-size:44px">🎉</div><h2>${mo()?"মাসিক প্যাকেজ চালু":"ধন্যবাদ!"}</h2><p class="sub">${mo()?"প্রতি মাসের ১ তারিখ বিলের রিমাইন্ডার পাবেন। ক্লাস বন্ধ করতে চাইলে মাস শুরুর আগে জানাবেন।":"আপনার রেটিং সেবাদাতার প্রোফাইলে যোগ হয়েছে।"}</p></div><button class="btn" data-a="home">নতুন বুকিং করুন</button>`;
+ }
+ sh.innerHTML=h;
+}
+function pos(p){const d=p*370;return d<130?[40,40+d]:[40+(d-130),170]}
+function mv(){const [x,y]=pos(S.p);$("pv").setAttribute("transform",`translate(${x} ${y})`);const e=$("eta");if(e)e.textContent=bn(Math.max(1,Math.ceil(8*(1-S.p))))}
+function find(){
+ S.addr=($("ad")||{}).value||S.addr;S.step="search";render();
+ T.push(setTimeout(()=>{
+  S.prov=NM[Math.floor(Math.random()*NM.length)];S.otp=1000+Math.floor(Math.random()*9000);S.step="live";S.status=1;S.p=0;
+  $("pv").setAttribute("opacity",1);$("route").setAttribute("opacity",.8);render();mv();
+  IV=setInterval(()=>{S.p+=.0083;if(S.p>=1){S.p=1;mv();clearInterval(IV);S.status=2;render();
+   T.push(setTimeout(()=>{S.status=3;S.work=0;render();
+    IV=setInterval(()=>{S.work+=.0167;const w=$("wb");if(w)w.style.width=Math.min(100,S.work*100)+"%";if(S.work>=1){clearInterval(IV);S.step="done";$("pv").setAttribute("opacity",0);render()}},100)},4000))
+  }else mv()},100);
+ },3200));
+}
+$("app").addEventListener("click",e=>{
+ const b=e.target.closest("[data-a]");if(!b)return;const a=b.dataset.a,v=+b.dataset.v;
+ if(a==="cat"){S.cat=v;S.issue=0;S.step="detail";render()}
+ else if(a==="home"||a==="cancel")reset();
+ else if(a==="issue"||a==="when"||a==="pay"||a==="days"){S.addr=($("ad")||{}).value||S.addr;S[a]=v;render()}
+ else if(a==="find")find();
+ else if(a==="rate"){S.rate=v;render()}
+ else if(a==="pay"){if(!S.rate){S.rate=5}S.step="thanks";render()}
+});
+sh.addEventListener("change",e=>{if(e.target.id==="ar")S.area=e.target.value});
+const dk=()=>{const t=document.documentElement.dataset.theme;return t?t==="dark":matchMedia("(prefers-color-scheme: dark)").matches};
+const tg=()=>{$("theme").innerHTML=dk()?"☀️ লাইট":"🌙 ডার্ক"};
+$("theme").onclick=()=>{document.documentElement.dataset.theme=dk()?"light":"dark";tg()};
+matchMedia("(prefers-color-scheme: dark)").addEventListener("change",tg);tg();
+render();
+</script>
+</body>
+</html>
